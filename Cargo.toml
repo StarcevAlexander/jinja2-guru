@@ -1,0 +1,14 @@
+[package]
+name = "jinja2-guru"
+version = "0.1.0"
+edition = "2024"
+description = "Jinja2-style template engine for Rust - {{ }} expressions with variables, filters and arithmetic, {% %} statements (if/for/set/block/extends), whitespace control and oracle conformance against Jinja2 3.1"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/StarcevAlexander/jinja2-guru"
+homepage = "https://github.com/StarcevAlexander/jinja2-guru"
+readme = "README.md"
+keywords = ["template", "jinja2", "html", "render", "text"]
+categories = ["template-engine", "text-processing"]
+
+[dependencies]
+serde_json = "1"

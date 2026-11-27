@@ -1,0 +1,460 @@
+[
+ {
+  "name": "plain",
+  "source": "hello world",
+  "context": {},
+  "result": {
+   "ok": true,
+   "rendered": "hello world"
+  }
+ },
+ {
+  "name": "variable",
+  "source": "Hello {{ name }}!",
+  "context": {
+   "name": "Ann"
+  },
+  "result": {
+   "ok": true,
+   "rendered": "Hello Ann!"
+  }
+ },
+ {
+  "name": "variable_missing_empty",
+  "source": "Hello {{ missing }}!",
+  "context": {},
+  "result": {
+   "ok": true,
+   "rendered": "Hello !"
+  }
+ },
+ {
+  "name": "dot_access",
+  "source": "{{ user.name }} of {{ user.city }}",
+  "context": {
+   "user": {
+    "name": "Bob",
+    "city": "Rome"
+   }
+  },
+  "result": {
+   "ok": true,
+   "rendered": "Bob of Rome"
+  }
+ },
+ {
+  "name": "index_access",
+  "source": "{{ user['name'] }}",
+  "context": {
+   "user": {
+    "name": "Cid"
+   }
+  },
+  "result": {
+   "ok": true,
+   "rendered": "Cid"
+  }
+ },
+ {
+  "name": "if_true",
+  "source": "{% if ok %}yes{% endif %}",
+  "context": {
+   "ok": true
+  },
+  "result": {
+   "ok": true,
+   "rendered": "yes"
+  }
+ },
+ {
+  "name": "if_false",
+  "source": "{% if ok %}yes{% endif %}",
+  "context": {
+   "ok": false
+  },
+  "result": {
+   "ok": true,
+   "rendered": ""
+  }
+ },
+ {
+  "name": "if_else",
+  "source": "{% if ok %}yes{% else %}no{% endif %}",
+  "context": {
+   "ok": false
+  },
+  "result": {
+   "ok": true,
+   "rendered": "no"
+  }
+ },
+ {
+  "name": "if_elif",
+  "source": "{% if x == 1 %}one{% elif x == 2 %}two{% else %}many{% endif %}",
+  "context": {
+   "x": 2
+  },
+  "result": {
+   "ok": true,
+   "rendered": "two"
+  }
+ },
+ {
+  "name": "for_range",
+  "source": "{% for i in items %}[{{ i }}]{% endfor %}",
+  "context": {
+   "items": [
+    "a",
+    "b",
+    "c"
+   ]
+  },
+  "result": {
+   "ok": true,
+   "rendered": "[a][b][c]"
+  }
+ },
+ {
+  "name": "for_else_empty",
+  "source": "{% for i in items %}[{{ i }}]{% else %}none{% endfor %}",
+  "context": {
+   "items": []
+  },
+  "result": {
+   "ok": true,
+   "rendered": "none"
+  }
+ },
+ {
+  "name": "comparison",
+  "source": "{% if n >= 5 %}big{% else %}small{% endif %}",
+  "context": {
+   "n": 7
+  },
+  "result": {
+   "ok": true,
+   "rendered": "big"
+  }
+ },
+ {
+  "name": "arithmetic",
+  "source": "{{ a + b * 2 }}",
+  "context": {
+   "a": 1,
+   "b": 3
+  },
+  "result": {
+   "ok": true,
+   "rendered": "7"
+  }
+ },
+ {
+  "name": "string_concat",
+  "source": "{{ greeting }} {{ who }}",
+  "context": {
+   "greeting": "Hi",
+   "who": "Zoe"
+  },
+  "result": {
+   "ok": true,
+   "rendered": "Hi Zoe"
+  }
+ },
+ {
+  "name": "filter_upper",
+  "source": "{{ word | upper }}",
+  "context": {
+   "word": "loud"
+  },
+  "result": {
+   "ok": true,
+   "rendered": "LOUD"
+  }
+ },
+ {
+  "name": "filter_lower",
+  "source": "{{ word | lower }}",
+  "context": {
+   "word": "LOUD"
+  },
+  "result": {
+   "ok": true,
+   "rendered": "loud"
+  }
+ },
+ {
+  "name": "filter_length",
+  "source": "{{ items | length }} items",
+  "context": {
+   "items": [
+    1,
+    2,
+    3
+   ]
+  },
+  "result": {
+   "ok": true,
+   "rendered": "3 items"
+  }
+ },
+ {
+  "name": "filter_join",
+  "source": "{{ tags | join(', ') }}",
+  "context": {
+   "tags": [
+    "x",
+    "y",
+    "z"
+   ]
+  },
+  "result": {
+   "ok": true,
+   "rendered": "x, y, z"
+  }
+ },
+ {
+  "name": "filter_default",
+  "source": "{{ nick | default('anon') }}",
+  "context": {},
+  "result": {
+   "ok": true,
+   "rendered": "anon"
+  }
+ },
+ {
+  "name": "filter_capitalize",
+  "source": "{{ word | capitalize }}",
+  "context": {
+   "word": "john DOE"
+  },
+  "result": {
+   "ok": true,
+   "rendered": "John doe"
+  }
+ },
+ {
+  "name": "filter_title",
+  "source": "{{ word | title }}",
+  "context": {
+   "word": "hello world"
+  },
+  "result": {
+   "ok": true,
+   "rendered": "Hello World"
+  }
+ },
+ {
+  "name": "filter_trim",
+  "source": "{{ word | trim }}",
+  "context": {
+   "word": "  padded  "
+  },
+  "result": {
+   "ok": true,
+   "rendered": "padded"
+  }
+ },
+ {
+  "name": "filter_replace",
+  "source": "{{ word | replace('a', 'b') }}",
+  "context": {
+   "word": "banana"
+  },
+  "result": {
+   "ok": true,
+   "rendered": "bbnbnb"
+  }
+ },
+ {
+  "name": "filter_first_last",
+  "source": "{{ items | first }}-{{ items | last }}",
+  "context": {
+   "items": [
+    10,
+    20,
+    30
+   ]
+  },
+  "result": {
+   "ok": true,
+   "rendered": "10-30"
+  }
+ },
+ {
+  "name": "filter_sum_min_max",
+  "source": "{{ nums | sum }}/{{ nums | min }}/{{ nums | max }}",
+  "context": {
+   "nums": [
+    4,
+    1,
+    7
+   ]
+  },
+  "result": {
+   "ok": true,
+   "rendered": "12/1/7"
+  }
+ },
+ {
+  "name": "filter_reverse",
+  "source": "{{ items | reverse | join('') }}",
+  "context": {
+   "items": [
+    "a",
+    "b"
+   ]
+  },
+  "result": {
+   "ok": true,
+   "rendered": "ba"
+  }
+ },
+ {
+  "name": "filter_sort",
+  "source": "{{ nums | sort | join(',') }}",
+  "context": {
+   "nums": [
+    3,
+    1,
+    2
+   ]
+  },
+  "result": {
+   "ok": true,
+   "rendered": "1,2,3"
+  }
+ },
+ {
+  "name": "filter_chain",
+  "source": "{{ word | upper | reverse }}",
+  "context": {
+   "word": "abc"
+  },
+  "result": {
+   "ok": true,
+   "rendered": "CBA"
+  }
+ },
+ {
+  "name": "set_statement",
+  "source": "{% set total = a * b %}{{ total }}",
+  "context": {
+   "a": 2,
+   "b": 5
+  },
+  "result": {
+   "ok": true,
+   "rendered": "10"
+  }
+ },
+ {
+  "name": "whitespace_trim",
+  "source": "a {%- if true %} b {%- endif %} c",
+  "context": {},
+  "result": {
+   "ok": true,
+   "rendered": "a b c"
+  }
+ },
+ {
+  "name": "dict_access_nested",
+  "source": "{{ point.x.y }}",
+  "context": {
+   "point": {
+    "x": {
+     "y": 42
+    }
+   }
+  },
+  "result": {
+   "ok": true,
+   "rendered": "42"
+  }
+ },
+ {
+  "name": "bool_ops",
+  "source": "{% if a and b %}both{% endif %}{% if a or c %}some{% endif %}",
+  "context": {
+   "a": true,
+   "b": true,
+   "c": false
+  },
+  "result": {
+   "ok": true,
+   "rendered": "bothsome"
+  }
+ },
+ {
+  "name": "not_op",
+  "source": "{% if not flag %}off{% endif %}",
+  "context": {
+   "flag": false
+  },
+  "result": {
+   "ok": true,
+   "rendered": "off"
+  }
+ },
+ {
+  "name": "string_compare",
+  "source": "{% if mode == 'fast' %}fast{% endif %}",
+  "context": {
+   "mode": "fast"
+  },
+  "result": {
+   "ok": true,
+   "rendered": "fast"
+  }
+ },
+ {
+  "name": "negative_number",
+  "source": "{{ -n }}",
+  "context": {
+   "n": 5
+  },
+  "result": {
+   "ok": true,
+   "rendered": "-5"
+  }
+ },
+ {
+  "name": "loop_index",
+  "source": "{% for x in items %}{{ loop.index }}:{{ x }} {% endfor %}",
+  "context": {
+   "items": [
+    "a",
+    "b"
+   ]
+  },
+  "result": {
+   "ok": true,
+   "rendered": "1:a 2:b "
+  }
+ },
+ {
+  "name": "attribute_list",
+  "source": "{{ users[0].name }}",
+  "context": {
+   "users": [
+    {
+     "name": "Vera"
+    }
+   ]
+  },
+  "result": {
+   "ok": true,
+   "rendered": "Vera"
+  }
+ },
+ {
+  "name": "filter_safe_plain",
+  "source": "{{ html }}",
+  "context": {
+   "html": "<b>bold</b>"
+  },
+  "result": {
+   "ok": true,
+   "rendered": "<b>bold</b>"
+  }
+ }
+]

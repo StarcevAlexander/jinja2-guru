@@ -3,11 +3,13 @@ use std::collections::BTreeMap;
 
 use crate::parser::{Evaluator, Node, Statement, Token};
 
+/// A parsed template ready to render.
 pub struct Template {
     nodes: Vec<Node>,
 }
 
 impl Template {
+    /// Tokenizes and parses the source into nodes.
     pub fn parse(source: &str) -> Self {
         let tokens = crate::parser::tokenize(source);
         let mut cursor = 0usize;
@@ -15,6 +17,7 @@ impl Template {
         Self { nodes }
     }
 
+    /// Renders with the context; fails on filter or lookup errors.
     pub fn render(&self, context: &Value) -> Result<String, crate::parser::RenderError> {
         let mut evaluator = Evaluator::new(context, apply_filter);
         let mut out = String::new();
@@ -236,6 +239,7 @@ fn value_to_string(value: &Value) -> String {
     }
 }
 
+/// The built-in filter dispatch: upper, lower, join, trim and more.
 pub fn apply_filter(
     value: &Value,
     name: &str,
@@ -411,18 +415,22 @@ fn numbers_of(value: &Value) -> Vec<f64> {
     }
 }
 
+/// Fluent builder for a JSON object context.
 pub struct ContextBuilder(BTreeMap<String, Value>);
 
 impl ContextBuilder {
+    /// An empty context.
     pub fn new() -> Self {
         Self(BTreeMap::new())
     }
 
+    /// Adds or replaces a variable.
     pub fn set(mut self, name: impl Into<String>, value: Value) -> Self {
         self.0.insert(name.into(), value);
         self
     }
 
+    /// Builds the JSON object.
     pub fn build(self) -> Value {
         Value::Object(self.0.into_iter().collect())
     }
@@ -434,6 +442,7 @@ impl Default for ContextBuilder {
     }
 }
 
+/// One-shot parse and render.
 pub fn render(source: &str, context: &Value) -> Result<String, crate::parser::RenderError> {
     Template::parse(source).render(context)
 }

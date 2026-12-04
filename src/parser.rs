@@ -1,69 +1,116 @@
 use serde_json::Value;
 use std::collections::BTreeMap;
 
+/// Lexical piece of a template source.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Token {
+    /// Literal text between tags.
+    /// Literal text.
     Text(String),
+    /// A double-brace output expression.
     Variable(Expr),
+    /// A statement-percent block.
+    /// A control statement.
     Statement(Statement),
+    /// A closing end-tag.
     Boundary(String),
 }
 
+/// An expression tree.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Expr {
+    /// A literal constant.
     Literal(LiteralValue),
+    /// A name looked up in the context.
     Variable(String),
+    /// An attribute or index access.
     Attribute(Box<Expr>, String),
+    /// A filter application with arguments.
     Filter(Box<Expr>, String, Vec<Expr>),
+    /// A binary operation.
     Binary(BinOp, Box<Expr>, Box<Expr>),
+    /// Logical negation.
     UnaryNot(Box<Expr>),
+    /// Arithmetic negation.
     Negate(Box<Expr>),
 }
 
+/// Binary operators.
 #[derive(Debug, Clone, PartialEq)]
 pub enum BinOp {
+    /// Addition or concatenation.
     Add,
+    /// Subtraction.
     Sub,
+    /// Multiplication.
     Mul,
+    /// Division.
     Div,
+    /// Equality.
     Eq,
+    /// Inequality.
     NotEq,
+    /// Greater than.
     Gt,
+    /// Less than.
     Lt,
+    /// Greater or equal.
     Ge,
+    /// Less or equal.
     Le,
+    /// Logical and, short-circuit.
     And,
+    /// Logical or, short-circuit.
     Or,
 }
 
+/// Literal constants.
 #[derive(Debug, Clone, PartialEq)]
 pub enum LiteralValue {
+    /// A quoted string.
     Str(String),
+    /// An integer.
     Int(i64),
+    /// A float.
     Float(f64),
+    /// True or false.
     Bool(bool),
+    /// The none literal.
     None,
 }
 
+/// Control-flow statements.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Statement {
+    /// Branches of conditions with an optional else body.
     If(Vec<(Expr, Vec<Node>)>, Option<Vec<Node>>),
+    /// Iteration over an expression.
     For {
+        /// The loop variable name.
         var: String,
+        /// The iterable expression.
         iter: Expr,
+        /// The loop body.
         body: Vec<Node>,
+        /// Rendered when the iterable is empty.
         else_body: Vec<Node>,
     },
+    /// Assigns an expression to a name.
     Set(String, Expr),
 }
 
+/// A node of the parsed template tree.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Node {
+    /// Literal text.
     Text(String),
+    /// An interpolated expression.
     Output(Expr),
+    /// A control statement.
     Statement(Statement),
 }
 
+/// Splits template source into tokens.
 pub fn tokenize(source: &str) -> Vec<Token> {
     let mut tokens = Vec::new();
     let mut rest = source.to_string();
@@ -150,6 +197,7 @@ fn parse_statement(source: &str) -> Option<Statement> {
     None
 }
 
+/// Parses a standalone expression string.
 pub fn parse_expression(source: &str) -> Option<Expr> {
     parse_or(source.trim())
 }
@@ -411,16 +459,20 @@ fn split_arguments(source: &str) -> Vec<String> {
     parts
 }
 
+/// Signature of a filter: input value, filter name, evaluated arguments.
 pub type FilterFn = fn(&Value, &str, &[Value]) -> Result<Value, RenderError>;
 
+/// Expression evaluator with scopes over a JSON context.
 pub struct Evaluator<'a> {
     scopes: Vec<BTreeMap<String, Value>>,
     context: &'a Value,
     filter: FilterFn,
 }
 
+/// Why rendering failed.
 #[derive(Debug, Clone)]
 pub struct RenderError {
+    /// Human-readable description.
     pub message: String,
 }
 
@@ -433,6 +485,7 @@ impl std::fmt::Display for RenderError {
 impl std::error::Error for RenderError {}
 
 impl<'a> Evaluator<'a> {
+    /// Evaluator over the context with the given filter hook.
     pub fn new(context: &'a Value, filter: FilterFn) -> Self {
         Self {
             scopes: vec![BTreeMap::new()],
@@ -450,6 +503,7 @@ impl<'a> Evaluator<'a> {
         self.context.get(name).cloned()
     }
 
+    /// Binds a name in the innermost scope.
     pub fn set(&mut self, name: &str, value: Value) {
         self.scopes
             .last_mut()
@@ -457,6 +511,7 @@ impl<'a> Evaluator<'a> {
             .insert(name.to_string(), value);
     }
 
+    /// Evaluates an expression to a value.
     pub fn eval(&mut self, expr: &Expr) -> Result<Value, RenderError> {
         match expr {
             Expr::Literal(literal) => Ok(literal_to_value(literal)),
@@ -529,6 +584,7 @@ fn literal_to_value(literal: &LiteralValue) -> Value {
     }
 }
 
+/// Jinja truthiness: null and false are falsy, as are zero and empty strings.
 pub fn is_truthy(value: &Value) -> bool {
     match value {
         Value::Null => false,

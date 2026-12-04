@@ -1,6 +1,6 @@
 [package]
 name = "jinja2-guru"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "Jinja2-style template engine for Rust - {{ }} expressions with variables, filters and arithmetic, {% %} statements (if/for/set/block/extends), whitespace control and oracle conformance against Jinja2 3.1"
 license = "MIT OR Apache-2.0"
